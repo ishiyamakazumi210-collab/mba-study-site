@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBA試験対策マインドマップ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .rotate-90 {
+            transform: rotate(90deg);
+        }
+        .transition-transform {
+            transition: transform 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen p-4">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold text-slate-800 mb-4">MBA試験対策マインドマップ</h1>
+
+            <!-- フィルターボタン -->
+            <div class="bg-white rounded-lg shadow-md p-4 mb-4">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button onclick="filterByMistakes(0)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-600 text-white">
+                        すべて <span id="count-all" class="ml-1 text-sm">(0)</span>
+                    </button>
+                    <button onclick="filterByMistakes(1)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        ✕1+ <span id="count-1" class="ml-1 text-sm">(0)</span>
+                    </button>
+                    <button onclick="filterByMistakes(2)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        ✕2+ <span id="count-2" class="ml-1 text-sm">(0)</span>
+                    </button>
+                    <button onclick="filterByMistakes(3)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        ✕3+ <span id="count-3" class="ml-1 text-sm">(0)</span>
+                    </button>
+                    <button onclick="filterByMistakes(4)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        ✕4+ <span id="count-4" class="ml-1 text-sm">(0)</span>
+                    </button>
+                    <button onclick="filterByMistakes(5)" class="filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        ✕5+ <span id="count-5" class="ml-1 text-sm">(0)</span>
+                    </button>
+                </div>
+                <div class="text-sm text-slate-600">
+                    総間違い数: <span id="total-mistakes" class="font-bold text-red-600">0</span>
+                </div>
+            </div>
+
+            <!-- データ管理ボタン -->
+            <div class="bg-white rounded-lg shadow-md p-4 mb-4 flex flex-wrap gap-2">
+                <button onclick="saveData()" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    データを保存
+                </button>
+                <label class="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors cursor-pointer">
+                    データを読み込む
+                    <input type="file" id="load-file" accept=".json" onchange="loadData(event)" class="hidden">
+                </label>
+                <button onclick="resetData()" class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors">
+                    全データリセット
+                </button>
+            </div>
+        </header>
+
+        <main id="content" class="space-y-4">
+            <!-- コンテンツがここに動的生成されます -->
+        </main>
+    </div>
+
+    <script>
+        // データ構造
+        const data = {
+            "第1部 経営戦略": {
+                "1-1 経営戦略の意義": [
+                    {
+                        id: "s1-1-1",
+                        title: "経営戦略とは",
+                        items: [
+                            {
+                                q: "経営戦略の定義とは何か？",
+                                a: "企業の長期的な目標を達成するための基本的な方針と行動計画",
+                                e: ["経営戦略は企業全体の方向性を示すもの", "競争優位を確立し、持続可能な成長を実現するための指針となる"]
+                            },
+                            {
+                                q: "経営戦略の3つの階層とは？",
+                                a: ["全社戦略", "事業戦略", "機能別戦略"],
+                                e: ["全社戦略：企業全体の方向性を決定", "事業戦略：個別事業の競争優位を確立", "機能別戦略：各部門の具体的施策を策定"]
+                            },
+                            {
+                                q: "経営戦略を策定する目的は？",
+                                a: "持続的競争優位の確立",
+                                e: ["競合他社に対する優位性を長期的に維持する", "経営資源を効果的に配分し、企業価値を最大化する"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-1-2",
+                        title: "経営理念とビジョン",
+                        items: [
+                            {
+                                q: "経営理念の役割とは？",
+                                a: "企業の存在意義と価値観を明確にすること",
+                                e: ["従業員の行動指針となる", "ステークホルダーとの信頼関係構築の基盤"]
+                            },
+                            {
+                                q: "ビジョンと戦略の関係は？",
+                                a: "ビジョンは目指す姿、戦略はその実現手段",
+                                e: ["ビジョンが「WHERE」を示し、戦略が「HOW」を示す"]
+                            },
+                            {
+                                q: "ミッションステートメントとは？",
+                                a: "企業の使命を簡潔に表現した宣言文",
+                                e: ["顧客への提供価値を明確化", "組織全体の方向性を統一する"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-1-3",
+                        title: "戦略策定プロセス",
+                        items: [
+                            {
+                                q: "戦略策定の基本ステップは？",
+                                a: ["環境分析", "戦略立案", "実行計画", "評価・改善"],
+                                e: ["PDCA サイクルを回すことが重要", "継続的な見直しと改善が必要"]
+                            },
+                            {
+                                q: "環境分析で使う代表的なフレームワークは？",
+                                a: ["PEST分析", "5フォース分析", "SWOT分析"],
+                                e: ["外部環境と内部環境の両面から分析", "機会と脅威、強みと弱みを明確化"]
+                            },
+                            {
+                                q: "戦略の実効性を高めるポイントは？",
+                                a: "組織全体での共有と実行コミットメント",
+                                e: ["トップのリーダーシップが不可欠", "KPIを設定し進捗を管理"]
+                            }
+                        ]
+                    }
+                ],
+                "1-2 全社戦略": [
+                    {
+                        id: "s1-2-1",
+                        title: "ドメインの定義",
+                        items: [
+                            {
+                                q: "事業ドメインとは何か？",
+                                a: "企業が事業を展開する領域の定義",
+                                e: ["「誰に」「何を」「どのように」提供するかを明確化", "事業の範囲を決定し、経営資源の配分を最適化"]
+                            },
+                            {
+                                q: "ドメイン定義の3つの軸は？",
+                                a: ["顧客軸", "機能軸", "技術軸"],
+                                e: ["エーベルの3次元モデル", "狭すぎると成長機会を逃し、広すぎると焦点がぼける"]
+                            },
+                            {
+                                q: "ドメインの再定義が必要な時は？",
+                                a: "市場環境の変化や競争激化の時",
+                                e: ["既存ドメインでの成長限界", "新たな成長機会の探索"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-2-2",
+                        title: "多角化戦略",
+                        items: [
+                            {
+                                q: "アンゾフの成長マトリクスの4象限は？",
+                                a: ["市場浸透", "新製品開発", "新市場開拓", "多角化"],
+                                e: ["既存/新規の市場と製品の組み合わせ", "リスクは多角化が最も高い"]
+                            },
+                            {
+                                q: "関連多角化と非関連多角化の違いは？",
+                                a: "関連多角化はシナジーを追求、非関連多角化はリスク分散",
+                                e: ["関連多角化：既存事業とのシナジー効果", "非関連多角化：ポートフォリオの安定化"]
+                            },
+                            {
+                                q: "多角化戦略の成功要因は？",
+                                a: "コアコンピタンスの活用とシナジー創出",
+                                e: ["既存の強みを新事業に転用", "事業間の相乗効果を最大化"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-2-3",
+                        title: "ポートフォリオ管理",
+                        items: [
+                            {
+                                q: "PPM（プロダクト・ポートフォリオ・マネジメント）の4象限は？",
+                                a: ["花形", "金のなる木", "問題児", "負け犬"],
+                                e: ["市場成長率と相対市場シェアで分類", "資源配分の意思決定に活用"]
+                            },
+                            {
+                                q: "「金のなる木」から得た資金の使途は？",
+                                a: "「問題児」への投資や「花形」の育成",
+                                e: ["キャッシュフローを他事業に再配分", "事業ポートフォリオ全体の最適化"]
+                            },
+                            {
+                                q: "PPMの限界は？",
+                                a: ["市場シェアと収益性の相関が弱い場合がある", "事業間シナジーを考慮できない"],
+                                e: ["単純化されたモデルのため補完的分析が必要", "GE/マッキンゼーマトリクスなど他手法も併用"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-2-4",
+                        title: "M&A戦略",
+                        items: [
+                            {
+                                q: "M&Aの主な目的は？",
+                                a: ["規模の経済", "市場シェア拡大", "シナジー創出"],
+                                e: ["時間を買う戦略", "既存事業の強化や新規事業参入の手段"]
+                            },
+                            {
+                                q: "M&A成功のカギは？",
+                                a: "PMI（統合後プロセス）の適切な実行",
+                                e: ["企業文化の統合が最大の課題", "シナジー実現には組織・業務・システムの統合が必要"]
+                            },
+                            {
+                                q: "M&Aのリスクは？",
+                                a: ["過大評価による買収", "統合の失敗", "キーパーソンの流出"],
+                                e: ["デューデリジェンスの徹底", "統合計画の事前策定が重要"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-2-5",
+                        title: "アライアンス戦略",
+                        items: [
+                            {
+                                q: "戦略的アライアンスとは？",
+                                a: "企業間の戦略的提携により相互の強みを活かす協力関係",
+                                e: ["M&Aより柔軟で低リスク", "技術・市場・資源の補完"]
+                            },
+                            {
+                                q: "アライアンスの形態は？",
+                                a: ["業務提携", "資本提携", "合弁会社設立"],
+                                e: ["関係の深さと投資額が異なる", "目的に応じて適切な形態を選択"]
+                            },
+                            {
+                                q: "アライアンス成功のポイントは？",
+                                a: "Win-Winの関係構築と明確な役割分担",
+                                e: ["相互信頼とコミュニケーション", "知的財産の保護とガバナンス構造"]
+                            }
+                        ]
+                    }
+                ],
+                "1-3 事業戦略": [
+                    {
+                        id: "s1-3-1",
+                        title: "競争戦略の基本",
+                        items: [
+                            {
+                                q: "ポーターの3つの基本戦略は？",
+                                a: ["コストリーダーシップ戦略", "差別化戦略", "集中戦略"],
+                                e: ["どれか1つに注力すべき", "中途半端な立ち位置は「stuck in the middle」となり失敗"]
+                            },
+                            {
+                                q: "コストリーダーシップ戦略の要諦は？",
+                                a: "規模の経済と経験効果による低コスト実現",
+                                e: ["大量生産・標準化", "プロセス効率化と継続的改善"]
+                            },
+                            {
+                                q: "差別化戦略の成功要因は？",
+                                a: "顧客が価値を認める独自性の提供",
+                                e: ["ブランド、品質、サービス、技術で差別化", "プレミアム価格を正当化できる付加価値"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-2",
+                        title: "5フォース分析",
+                        items: [
+                            {
+                                q: "5フォース分析の5つの要素は？",
+                                a: ["既存競合", "新規参入の脅威", "代替品の脅威", "買い手の交渉力", "売り手の交渉力"],
+                                e: ["業界の収益性を決定する要因", "業界構造の魅力度を評価"]
+                            },
+                            {
+                                q: "参入障壁の種類は？",
+                                a: ["規模の経済", "製品差別化", "巨額の投資", "流通チャネル", "政府の政策"],
+                                e: ["参入障壁が高いほど既存企業に有利", "障壁構築が競争優位につながる"]
+                            },
+                            {
+                                q: "買い手の交渉力が強まる条件は？",
+                                a: ["買い手の集中度が高い", "製品の標準化", "スイッチングコストが低い"],
+                                e: ["価格交渉力が強まり利益率が低下", "差別化や関係性強化で対応"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-3",
+                        title: "バリューチェーン分析",
+                        items: [
+                            {
+                                q: "バリューチェーンの主活動5つは？",
+                                a: ["購買物流", "製造", "出荷物流", "販売・マーケティング", "サービス"],
+                                e: ["価値創造のプロセスを可視化", "各段階での付加価値と コストを分析"]
+                            },
+                            {
+                                q: "支援活動の4つは？",
+                                a: ["調達", "技術開発", "人的資源管理", "企業インフラ"],
+                                e: ["主活動を支える横断的機能", "間接的に価値創造に貢献"]
+                            },
+                            {
+                                q: "バリューチェーン分析の目的は？",
+                                a: "競争優位の源泉を特定し強化すること",
+                                e: ["コスト削減や差別化のポイントを発見", "外部委託や統合の判断材料"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-4",
+                        title: "コアコンピタンス",
+                        items: [
+                            {
+                                q: "コアコンピタンスの3つの条件は？",
+                                a: ["顧客価値の提供", "競合優位性", "拡張可能性"],
+                                e: ["単なる強みではなく戦略的な中核能力", "ハメル＆プラハラードが提唱"]
+                            },
+                            {
+                                q: "コアコンピタンスの例は？",
+                                a: ["ホンダのエンジン技術", "ソニーの小型化技術", "シャープの液晶技術"],
+                                e: ["複数の事業に展開可能", "簡単には模倣できない独自能力"]
+                            },
+                            {
+                                q: "コアコンピタンス経営の重要性は？",
+                                a: "限られた資源を戦略的に集中投下",
+                                e: ["アウトソーシング判断の基準", "長期的競争優位の基盤"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-5",
+                        title: "ブルーオーシャン戦略",
+                        items: [
+                            {
+                                q: "ブルーオーシャンとレッドオーシャンの違いは？",
+                                a: "ブルーオーシャンは競争のない新市場、レッドオーシャンは競争激化の既存市場",
+                                e: ["価値とコストのトレードオフを超える", "差別化と低コストを同時実現"]
+                            },
+                            {
+                                q: "4つのアクションとは？",
+                                a: ["取り除く", "減らす", "増やす", "付け加える"],
+                                e: ["業界の常識を問い直す", "バリューイノベーションを創出"]
+                            },
+                            {
+                                q: "ブルーオーシャン戦略の成功例は？",
+                                a: ["シルク・ドゥ・ソレイユ", "任天堂Wii", "カーブス"],
+                                e: ["非顧客に焦点を当てる", "新しい価値曲線を描く"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-6",
+                        title: "ダイナミック・ケイパビリティ",
+                        items: [
+                            {
+                                q: "ダイナミック・ケイパビリティとは？",
+                                a: "環境変化に対応して資源を再配置・再構成する能力",
+                                e: ["変化の激しい市場での競争優位", "学習と適応の組織能力"]
+                            },
+                            {
+                                q: "3つの構成要素は？",
+                                a: ["センシング", "シージング", "トランスフォーミング"],
+                                e: ["機会の感知、機会の捕捉、変革の実行", "ティースが提唱"]
+                            },
+                            {
+                                q: "なぜ重要か？",
+                                a: "持続的競争優位には継続的進化が必要だから",
+                                e: ["静的な強みは陳腐化する", "動的に適応できる組織が生き残る"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-7",
+                        title: "プラットフォーム戦略",
+                        items: [
+                            {
+                                q: "プラットフォームビジネスとは？",
+                                a: "複数の顧客グループを結びつけ価値を創造するビジネスモデル",
+                                e: ["ネットワーク効果による急成長", "GoogleやAmazonが代表例"]
+                            },
+                            {
+                                q: "ネットワーク効果とは？",
+                                a: "利用者が増えるほど価値が高まる現象",
+                                e: ["直接効果と間接効果（クロスサイド効果）", "先行者優位が働きやすい"]
+                            },
+                            {
+                                q: "プラットフォーム戦略の課題は？",
+                                a: "鶏と卵問題の解決とマルチホーミング対策",
+                                e: ["初期の両面市場構築が困難", "ロックイン効果の創出が重要"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-3-8",
+                        title: "イノベーション戦略",
+                        items: [
+                            {
+                                q: "持続的イノベーションと破壊的イノベーションの違いは？",
+                                a: "持続的は既存技術の改良、破壊的は市場構造を変える革新",
+                                e: ["クリステンセンの理論", "既存企業は破壊的イノベーションに弱い"]
+                            },
+                            {
+                                q: "オープンイノベーションとは？",
+                                a: "外部の知識や技術を積極的に活用する開発手法",
+                                e: ["自前主義からの脱却", "スピードとコスト効率の向上"]
+                            },
+                            {
+                                q: "イノベーションのジレンマとは？",
+                                a: "成功企業が既存顧客に囚われ新技術に対応できない現象",
+                                e: ["既存事業の最適化が新規事業の足かせに", "別組織での実験が解決策"]
+                            }
+                        ]
+                    }
+                ],
+                "1-4 経営戦略トピックス": [
+                    {
+                        id: "s1-4-1",
+                        title: "デジタルトランスフォーメーション",
+                        items: [
+                            {
+                                q: "DXの定義とは？",
+                                a: "デジタル技術を活用してビジネスモデルや組織を変革すること",
+                                e: ["単なるIT化ではなく事業変革", "顧客体験と業務プロセスの再設計"]
+                            },
+                            {
+                                q: "DX推進の3つの段階は？",
+                                a: ["デジタイゼーション", "デジタライゼーション", "デジタルトランスフォーメーション"],
+                                e: ["アナログのデジタル化→プロセス改善→ビジネスモデル変革", "段階的に進化"]
+                            },
+                            {
+                                q: "DX成功の鍵は？",
+                                a: ["経営層のコミットメント", "デジタル人材の確保", "組織文化の変革"],
+                                e: ["技術だけでなく組織全体の変革", "アジャイルな組織運営"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-4-2",
+                        title: "ESG経営",
+                        items: [
+                            {
+                                q: "ESGとは何の略？",
+                                a: ["Environment（環境）", "Social（社会）", "Governance（ガバナンス）"],
+                                e: ["持続可能な企業経営の評価軸", "投資判断の重要指標"]
+                            },
+                            {
+                                q: "ESG経営のメリットは？",
+                                a: ["投資家からの評価向上", "リスク管理の強化", "ブランド価値の向上"],
+                                e: ["長期的な企業価値向上", "ステークホルダーとの信頼関係構築"]
+                            },
+                            {
+                                q: "CSV（Creating Shared Value）とは？",
+                                a: "社会課題の解決と企業利益の両立を目指す経営",
+                                e: ["ポーター＆クラマーが提唱", "CSRを超えた戦略的アプローチ"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-4-3",
+                        title: "グローバル戦略",
+                        items: [
+                            {
+                                q: "グローバル統合とローカル適応のジレンマとは？",
+                                a: "標準化による効率と現地化による適合のバランス",
+                                e: ["プラハラード＆ドーズのI-Rグリッド", "業界特性により最適解が異なる"]
+                            },
+                            {
+                                q: "トランスナショナル戦略とは？",
+                                a: "グローバル統合とローカル適応を同時実現する戦略",
+                                e: ["バートレット＆ゴシャールが提唱", "世界中の拠点が協働し学習"]
+                            },
+                            {
+                                q: "新興国市場戦略の特徴は？",
+                                a: "BOP層向け製品開発とリバースイノベーション",
+                                e: ["低価格・高品質の追求", "新興国発のイノベーションを先進国へ"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-4-4",
+                        title: "両利きの経営",
+                        items: [
+                            {
+                                q: "両利きの経営とは？",
+                                a: ["深化（既存事業の改善）", "探索（新規事業の開拓）", "の同時追求"],
+                                e: ["オライリー＆タッシュマンが提唱", "短期と長期のバランス"]
+                            },
+                            {
+                                q: "両利きの経営の難しさは？",
+                                a: "深化と探索は異なる組織能力・文化が必要",
+                                e: ["リソース配分のジレンマ", "別組織で運営するなど工夫が必要"]
+                            },
+                            {
+                                q: "実現のためのポイントは？",
+                                a: "トップの強力なリーダーシップと組織的分離",
+                                e: ["深化組織と探索組織の共存", "相互学習の仕組み構築"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-4-5",
+                        title: "エコシステム戦略",
+                        items: [
+                            {
+                                q: "ビジネスエコシステムとは？",
+                                a: "複数企業が相互依存しながら価値を共創する関係",
+                                e: ["業界の境界を超えた協業", "AppleやAmazonのエコシステム"]
+                            },
+                            {
+                                q: "キーストーン戦略とは？",
+                                a: "エコシステム全体の健全性を高めて自社も繁栄する戦略",
+                                e: ["イアンシティ＆レヴィーンが提唱", "プラットフォーマーの役割"]
+                            },
+                            {
+                                q: "エコシステム戦略の成功要因は？",
+                                a: "参加企業へのインセンティブ設計と共通ビジョン",
+                                e: ["Win-Winの関係構築", "オープン性と統制のバランス"]
+                            }
+                        ]
+                    },
+                    {
+                        id: "s1-4-6",
+                        title: "パーパス経営",
+                        items: [
+                            {
+                                q: "パーパス（Purpose）とは？",
+                                a: "企業の存在意義や社会における役割",
+                                e: ["利益を超えた企業の使命", "「なぜ存在するのか」への答え"]
+                            },
+                            {
+                                q: "パーパス経営の効果は？",
+                                a: ["従業員エンゲージメント向上", "顧客ロイヤリティ強化", "長期的成長の実現"],
+                                e: ["意味のある仕事への動機付け", "Z世代への訴求力"]
+                            },
+                            {
+                                q: "パーパスとビジョンの違いは？",
+                                a: "パーパスは不変の存在意義、ビジョンは達成すべき目標",
+                                e: ["パーパスは「Why」、ビジョンは「What」", "パーパスがより根源的"]
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // ローカルストレージのキー
+        const STORAGE_KEY = 'mba_study_mistakes';
+
+        // 間違いデータ
+        let mistakes = {};
+
+        // 現在のフィルター
+        let currentFilter = 0;
+
+        // 初期化
+        function init() {
+            loadMistakes();
+            renderContent();
+            updateFilterCounts();
+        }
+
+        // 間違いデータの読み込み
+        function loadMistakes() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                mistakes = JSON.parse(stored);
+            }
+        }
+
+        // 間違いデータの保存
+        function saveMistakes() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(mistakes));
+            updateFilterCounts();
+        }
+
+        // 間違い数の取得
+        function getMistakeCount(itemId) {
+            return mistakes[itemId] || 0;
+        }
+
+        // 間違い数の増加
+        function incrementMistake(itemId) {
+            mistakes[itemId] = (mistakes[itemId] || 0) + 1;
+            saveMistakes();
+            renderContent();
+        }
+
+        // 間違い数の減少
+        function decrementMistake(itemId) {
+            if (mistakes[itemId] && mistakes[itemId] > 0) {
+                mistakes[itemId]--;
+                if (mistakes[itemId] === 0) {
+                    delete mistakes[itemId];
+                }
+                saveMistakes();
+                renderContent();
+            }
+        }
+
+        // フィルター機能
+        function filterByMistakes(minCount) {
+            currentFilter = minCount;
+
+            // ボタンのスタイル更新
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach((btn, index) => {
+                if (index === minCount) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-600 text-white';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-lg font-medium transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300';
+                }
+            });
+
+            renderContent();
+        }
+
+        // フィルターカウントの更新
+        function updateFilterCounts() {
+            let total = 0;
+            const counts = [0, 0, 0, 0, 0, 0]; // all, 1+, 2+, 3+, 4+, 5+
+
+            // すべてのアイテム数をカウント
+            Object.keys(data).forEach(partKey => {
+                const part = data[partKey];
+                Object.keys(part).forEach(chapterKey => {
+                    const sections = part[chapterKey];
+                    sections.forEach(section => {
+                        section.items.forEach((item, index) => {
+                            const itemId = `${section.id}-${index}`;
+                            const count = getMistakeCount(itemId);
+
+                            counts[0]++; // すべて
+                            if (count >= 1) counts[1]++;
+                            if (count >= 2) counts[2]++;
+                            if (count >= 3) counts[3]++;
+                            if (count >= 4) counts[4]++;
+                            if (count >= 5) counts[5]++;
+
+                            total += count;
+                        });
+                    });
+                });
+            });
+
+            document.getElementById('count-all').textContent = `(${counts[0]})`;
+            document.getElementById('count-1').textContent = `(${counts[1]})`;
+            document.getElementById('count-2').textContent = `(${counts[2]})`;
+            document.getElementById('count-3').textContent = `(${counts[3]})`;
+            document.getElementById('count-4').textContent = `(${counts[4]})`;
+            document.getElementById('count-5').textContent = `(${counts[5]})`;
+            document.getElementById('total-mistakes').textContent = total;
+        }
+
+        // コンテンツのレンダリング
+        function renderContent() {
+            const container = document.getElementById('content');
+            container.innerHTML = '';
+
+            Object.keys(data).forEach(partKey => {
+                const part = data[partKey];
+                const partElement = renderPart(partKey, part);
+                if (partElement) {
+                    container.appendChild(partElement);
+                }
+            });
+        }
+
+        // 第1部のレンダリング
+        function renderPart(partKey, part) {
+            const partDiv = document.createElement('div');
+            partDiv.className = 'bg-white rounded-lg shadow-md overflow-hidden';
+
+            const partHeader = document.createElement('div');
+            partHeader.className = 'bg-gradient-to-r from-red-600 to-red-700 text-white p-4 font-bold text-xl cursor-pointer flex justify-between items-center';
+            partHeader.innerHTML = `
+                <span>${partKey}</span>
+                <svg class="w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            `;
+
+            const partContent = document.createElement('div');
+            partContent.className = 'hidden';
+
+            let hasVisibleChapters = false;
+
+            Object.keys(part).forEach(chapterKey => {
+                const sections = part[chapterKey];
+                const chapterElement = renderChapter(chapterKey, sections);
+                if (chapterElement) {
+                    partContent.appendChild(chapterElement);
+                    hasVisibleChapters = true;
+                }
+            });
+
+            if (!hasVisibleChapters && currentFilter > 0) {
+                return null;
+            }
+
+            partHeader.onclick = () => {
+                const isHidden = partContent.classList.contains('hidden');
+                partContent.classList.toggle('hidden');
+                partHeader.querySelector('svg').classList.toggle('rotate-90');
+            };
+
+            partDiv.appendChild(partHeader);
+            partDiv.appendChild(partContent);
+
+            return partDiv;
+        }
+
+        // 章のレンダリング
+        function renderChapter(chapterKey, sections) {
+            const chapterDiv = document.createElement('div');
+            chapterDiv.className = 'border-l-4 border-slate-300 ml-4';
+
+            const chapterHeader = document.createElement('div');
+            chapterHeader.className = 'bg-slate-100 p-3 font-semibold text-lg cursor-pointer flex justify-between items-center hover:bg-slate-200 transition-colors';
+            chapterHeader.innerHTML = `
+                <span>${chapterKey}</span>
+                <svg class="w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            `;
+
+            const chapterContent = document.createElement('div');
+            chapterContent.className = 'hidden';
+
+            let hasVisibleSections = false;
+
+            sections.forEach(section => {
+                const sectionElement = renderSection(section);
+                if (sectionElement) {
+                    chapterContent.appendChild(sectionElement);
+                    hasVisibleSections = true;
+                }
+            });
+
+            if (!hasVisibleSections && currentFilter > 0) {
+                return null;
+            }
+
+            chapterHeader.onclick = () => {
+                chapterContent.classList.toggle('hidden');
+                chapterHeader.querySelector('svg').classList.toggle('rotate-90');
+            };
+
+            chapterDiv.appendChild(chapterHeader);
+            chapterDiv.appendChild(chapterContent);
+
+            return chapterDiv;
+        }
+
+        // セクションのレンダリング
+        function renderSection(section) {
+            // フィルターチェック
+            const visibleItems = section.items.filter((item, index) => {
+                const itemId = `${section.id}-${index}`;
+                const count = getMistakeCount(itemId);
+                return count >= currentFilter;
+            });
+
+            if (visibleItems.length === 0 && currentFilter > 0) {
+                return null;
+            }
+
+            // 進捗計算
+            const total = section.items.length;
+            const withMistakes = section.items.filter((item, index) => {
+                const itemId = `${section.id}-${index}`;
+                return getMistakeCount(itemId) > 0;
+            }).length;
+            const progress = total > 0 ? ((total - withMistakes) / total) * 100 : 100;
+
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'ml-4 my-2 border-l-4 border-slate-200';
+
+            const sectionHeader = document.createElement('div');
+            sectionHeader.className = 'bg-slate-50 p-3 cursor-pointer hover:bg-slate-100 transition-colors';
+            sectionHeader.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-slate-700">${section.title}</span>
+                    <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div class="bg-green-500 h-2 rounded-full transition-all" style="width: ${progress}%"></div>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">${Math.round(progress)}% 完了</div>
+            `;
+
+            const sectionContent = document.createElement('div');
+            sectionContent.className = 'hidden p-3 space-y-2';
+
+            section.items.forEach((item, index) => {
+                const itemId = `${section.id}-${index}`;
+                const count = getMistakeCount(itemId);
+
+                if (count >= currentFilter) {
+                    const itemElement = renderItem(item, itemId, count);
+                    sectionContent.appendChild(itemElement);
+                }
+            });
+
+            sectionHeader.onclick = () => {
+                sectionContent.classList.toggle('hidden');
+                sectionHeader.querySelector('svg').classList.toggle('rotate-90');
+            };
+
+            sectionDiv.appendChild(sectionHeader);
+            sectionDiv.appendChild(sectionContent);
+
+            return sectionDiv;
+        }
+
+        // 問題アイテムのレンダリング
+        function renderItem(item, itemId, mistakeCount) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'space-y-1';
+
+            // 問題
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'bg-amber-100 border-l-4 border-amber-500 p-3 cursor-pointer hover:bg-amber-200 transition-colors';
+            questionDiv.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <span class="font-medium text-amber-900">${item.q}</span>
+                    <div class="flex gap-1 ml-2">
+                        ${mistakeCount > 0 ? `<button onclick="event.stopPropagation(); decrementMistake('${itemId}')" class="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600">−</button>` : ''}
+                        ${mistakeCount > 0 ? `<span class="px-2 py-1 bg-red-500 text-white text-xs rounded font-bold">${mistakeCount}</span>` : ''}
+                        <button onclick="event.stopPropagation(); incrementMistake('${itemId}')" class="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">✕</button>
+                    </div>
+                </div>
+            `;
+
+            // 答え
+            const answerDiv = document.createElement('div');
+            answerDiv.className = 'hidden bg-green-100 border-l-4 border-green-500 p-3 ml-4 cursor-pointer hover:bg-green-200 transition-colors';
+            const answerText = Array.isArray(item.a) ? item.a.map((a, i) => `${i + 1}. ${a}`).join('<br>') : item.a;
+            answerDiv.innerHTML = `<span class="font-medium text-green-900">${answerText}</span>`;
+
+            // 解説
+            const explanationDiv = document.createElement('div');
+            explanationDiv.className = 'hidden bg-blue-100 border-l-4 border-blue-500 p-3 ml-8';
+            const explanationText = Array.isArray(item.e) ? item.e.map((e, i) => `• ${e}`).join('<br>') : item.e;
+            explanationDiv.innerHTML = `<span class="text-blue-900 text-sm">${explanationText}</span>`;
+
+            questionDiv.onclick = (e) => {
+                if (e.target.tagName !== 'BUTTON') {
+                    answerDiv.classList.toggle('hidden');
+                }
+            };
+
+            answerDiv.onclick = () => {
+                explanationDiv.classList.toggle('hidden');
+            };
+
+            itemDiv.appendChild(questionDiv);
+            itemDiv.appendChild(answerDiv);
+            itemDiv.appendChild(explanationDiv);
+
+            return itemDiv;
+        }
+
+        // データ保存
+        function saveData() {
+            const dataStr = JSON.stringify(mistakes, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+
+            const today = new Date().toISOString().split('T')[0];
+            link.download = `mba-study-backup-${today}.json`;
+
+            link.click();
+        }
+
+        // データ読み込み
+        function loadData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const loadedData = JSON.parse(e.target.result);
+                    mistakes = loadedData;
+                    saveMistakes();
+                    renderContent();
+                    alert('データを読み込みました');
+                } catch (error) {
+                    alert('データの読み込みに失敗しました');
+                }
+            };
+            reader.readAsText(file);
+
+            // ファイル選択をリセット
+            event.target.value = '';
+        }
+
+        // データリセット
+        function resetData() {
+            if (confirm('すべての間違いデータをリセットしますか？この操作は取り消せません。')) {
+                mistakes = {};
+                saveMistakes();
+                renderContent();
+            }
+        }
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>
